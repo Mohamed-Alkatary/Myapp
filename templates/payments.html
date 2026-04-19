@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard-container" dir="rtl">
+    <div class="page-header">
+        <h2 class="title">💰 إدارة السداد والتحصيل</h2>
+        <p>تسجيل ومتابعة التدفقات المالية الصادرة والواردة.</p>
+    </div>
+
+    <div class="page-wrapper">
+        <div class="card operation-card">
+            <h3 class="section-title">🧾 تسجيل سداد جديد</h3>
+            <form method="post" id="paymentForm">
+                <div class="form-grid-smart">
+                    
+                    <div class="field">
+                        <label>نوع الحساب</label>
+                        <select name="type" id="type" onchange="toggleNames()" class="custom-input">
+                            <option value="customer">👤 عميل</option>
+                            <option value="supplier">🏭 مورد</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>الاسم</label>
+                        <select name="name" id="customers" class="custom-input">
+                            {% for c in customers %}
+                            <option value="{{ c['name'] }}">{{ c['name'] }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="name" id="suppliers" class="custom-input" style="display:none;">
+                            {% for s in suppliers %}
+                            <option value="{{ s['name'] }}">{{ s['name'] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>طريقة الدفع</label>
+                        <select name="method" class="custom-input">
+                            <option>فودافون 1</option>
+                            <option>فودافون 2</option>
+                            <option>فودافون 3</option>
+                            <option>فودافون 4</option>
+                            <option>فودافون 5</option>
+                            <option>فودافون 6</option>
+                            <option>فودافون 7</option>
+                            <option>بنك</option>
+                            <option>شيك</option>
+                            <option>انستاباى الحاج محمد</option>
+                            <option>انستاباي أحمد بنك أهلى</option>
+                            <option>انستاباي أحمد بنك أبوظبى</option>
+                            <option>المنزل</option>
+                            <option>الخزنة</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>المبلغ (EGP)</label>
+                        <input name="amount" type="number" step="0.01" placeholder="0.00" required class="custom-input amount-focus">
+                    </div>
+
+                    <div class="field">
+                        <label>التاريخ</label>
+                        <input name="date" type="date" value="{{ current_date }}" required class="custom-input">
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="submit-btn" onclick="document.getElementById('paymentForm').submit()">
+                        <span>➕ تسجيل عملية السداد</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card table-card">
+            <h3 class="section-title">📋 العمليات الأخيرة</h3>
+            <div class="table-responsive">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>النوع</th>
+                            <th style="text-align: right;">الاسم</th>
+                            <th>الطريقة</th>
+                            <th>المبلغ</th>
+                            <th>التاريخ</th>
+                            <th>حذف</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in payments %}
+                        <tr>
+                            <td><span class="type-badge {{ 'cust' if r['type'] == 'customer' else 'supp' }}">{{ 'عميل' if r['type'] == 'customer' else 'مورد' }}</span></td>
+                            <td class="bold-name">{{ r['name'] }}</td>
+                            <td><span class="method-tag">{{ r['method'] }}</span></td>
+                            <td class="amount-cell">{{ "{:,.2f}".format(r['amount']|float) }}</td>
+                            <td class="date-text">{{ r['date'] }}</td>
+                            <td>
+                                {% if session.get('role') == 'admin' %}
+                                <a href="/delete_payment/{{ r['index'] }}" class="del-link">🗑️</a>
+                                {% else %} 🔒 {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-container { padding: 20px; font-family: 'Cairo', sans-serif; background: #f8fafc; }
+    .card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #f1f5f9; margin-bottom: 25px; }
+    
+    /* 🛠️ حل مشكلة التباعد والتاريخ */
+    .form-grid-smart { 
+        display: grid; 
+        /* توزيع الأعمدة: الأول والثاني والثالث بياخدوا مساحة أكبر شوية، والمبلغ والتاريخ مساحة أقل ومتساوية */
+        grid-template-columns: 1.2fr 1.5fr 1.2fr 1fr 1fr; 
+        gap: 15px; 
+        align-items: end; 
+    }
+
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field label { font-size: 13px; font-weight: 700; color: #64748b; margin-right: 5px; }
+
+    .custom-input { 
+        height: 48px; border-radius: 12px; border: 1.5px solid #e2e8f0; 
+        background: #fff; padding: 0 12px; font-family: 'Cairo'; font-size: 14px; 
+        width: 100%; box-sizing: border-box; transition: 0.3s;
+    }
+    .custom-input:focus { border-color: #6366f1; outline: none; box-shadow: 0 0 0 4px rgba(99,102,241,0.1); }
+    
+    .amount-focus { color: #6366f1; font-weight: 800; }
+
+    /* الزرار في المنتصف بلمسة جمالية */
+    .form-actions { margin-top: 25px; display: flex; justify-content: center; }
+    .submit-btn { 
+        background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; border: none; 
+        padding: 12px 40px; border-radius: 14px; font-weight: 700; cursor: pointer; transition: 0.3s;
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99,102,241,0.3); }
+
+    /* تنسيق الجدول */
+    .modern-table { width: 100%; border-collapse: collapse; }
+    .modern-table th { background: #f8fafc; padding: 15px; color: #64748b; font-size: 13px; text-align: center; border-bottom: 2px solid #edf2f7; }
+    .modern-table td { padding: 14px; text-align: center; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .modern-table th:nth-child(2), .modern-table td:nth-child(2) { text-align: right; }
+
+    /* Badges */
+    .type-badge { padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    .type-badge.cust { background: #eef2ff; color: #6366f1; }
+    .type-badge.supp { background: #fff7ed; color: #f59e0b; }
+    .method-tag { background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+    .amount-cell { font-weight: 800; color: #10b981; }
+
+    /* للموبايل: ترتيب عمودي */
+    @media (max-width: 1024px) {
+        .form-grid-smart { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+        .form-grid-smart { grid-template-columns: 1fr; }
+    }
+</style>
+
+<script>
+    function toggleNames(){
+        let t = document.getElementById("type").value;
+        document.getElementById("customers").style.display = t === "customer" ? "block" : "none";
+        document.getElementById("suppliers").style.display = t === "supplier" ? "block" : "none";
+    }
+</script>
+
+{% endblock %}

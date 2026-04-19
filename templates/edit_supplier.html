@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header" dir="rtl">
+    <h2>✏️ تعديل بيانات المورد</h2>
+    <p>تحديث معلومات المورد: <strong style="color: #f59e0b;">{{ s.name }}</strong></p>
+</div>
+
+<div class="card edit-card" dir="rtl">
+    <form method="post" class="form-container">
+        
+        <div class="input-field">
+            <label>اسم المورد أو الشركة</label>
+            <input name="name" value="{{ s.name }}" placeholder="أدخل اسم المورد" required>
+        </div>
+
+        <div class="input-field">
+            <label>رقم الموبايل / التواصل</label>
+            <input name="phone" value="{{ s.phone }}" placeholder="أدخل رقم الهاتف">
+        </div>
+
+        <div class="input-field">
+            <label>الرصيد الحالي (دائن / مدين)</label>
+            <input name="total" type="number" step="0.01" value="{{ s.total }}" placeholder="أدخل الرصيد">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="save-btn">💾 حفظ التغييرات</button>
+            <a href="/suppliers" class="cancel-btn">إلغاء</a>
+        </div>
+
+    </form>
+</div>
+
+<style>
+    /* 🏛️ الهيدر */
+    .page-header { margin-bottom: 25px; border-right: 5px solid #f59e0b; padding-right: 15px; }
+    .page-header h2 { color: #1e293b; font-weight: 800; margin: 0; }
+    .page-header p { color: #64748b; font-size: 15px; margin-top: 5px; }
+
+    /* 📝 تصميم الكارت والفورم */
+    .edit-card {
+        background: white;
+        border-radius: 24px;
+        padding: 35px;
+        max-width: 600px; /* جعل الفورم في المنتصف وشكله أرشق */
+        margin: 0 auto;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+        border: 1px solid #edf2f7;
+    }
+
+    .form-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .input-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .input-field label {
+        font-size: 14px;
+        font-weight: 700;
+        color: #475569;
+        margin-right: 5px;
+    }
+
+    input {
+        padding: 14px 18px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-family: 'Cairo', sans-serif;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #f59e0b;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+    }
+
+    /* 🔘 الأزرار */
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    .save-btn {
+        flex: 2;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        font-size: 16px;
+    }
+
+    .save-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .cancel-btn {
+        flex: 1;
+        background: #f1f5f9;
+        color: #64748b;
+        text-decoration: none;
+        padding: 14px;
+        border-radius: 14px;
+        text-align: center;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+    .cancel-btn:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    @media (max-width: 768px) {
+        .edit-card { padding: 20px; }
+        .form-actions { flex-direction: column; }
+    }
+</style>
+
+{% endblock %}

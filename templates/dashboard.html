@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard-container" dir="rtl">
+    
+    <div class="welcome-section">
+        <div class="welcome-content">
+            <div class="user-avatar">
+                {{ session.get('username', 'U')[0] | upper }}
+            </div>
+            <div class="welcome-text">
+                <h1>مرحباً بك، {{ session.get('username', '') }} 👋</h1>
+                <p>إليك نظرة سريعة على إحصائيات النظام اليوم</p>
+            </div>
+        </div>
+        <div class="live-status">
+            <span class="pulse-dot"></span>
+            النظام يعمل بكفاءة
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card purple-gradient">
+            <div class="stat-info">
+                <span class="stat-label">عدد العملاء</span>
+                <h2 class="stat-value">{{ total_customers }}</h2>
+            </div>
+            <span class="stat-icon-bg">👥</span>
+        </div>
+
+        <div class="stat-card orange-gradient">
+            <div class="stat-info">
+                <span class="stat-label">عدد الموردين</span>
+                <h2 class="stat-value">{{ total_suppliers }}</h2>
+            </div>
+            <span class="stat-icon-bg">🏭</span>
+        </div>
+
+        <div class="stat-card blue-gradient">
+            <div class="stat-info">
+                <span class="stat-label">مستحقات العملاء</span>
+                <h2 class="stat-value">{{ "{:,.0f}".format(customer_total) }}</h2>
+            </div>
+            <span class="stat-icon-bg">📥</span>
+        </div>
+
+        <div class="stat-card pink-gradient">
+            <div class="stat-info">
+                <span class="stat-label">مستحقات الموردين</span>
+                <h2 class="stat-value">{{ "{:,.0f}".format(supplier_total) }}</h2>
+            </div>
+            <span class="stat-icon-bg">📤</span>
+        </div>
+
+        <div class="stat-card green-gradient">
+            <div class="stat-info">
+                <span class="stat-label">إجمالي التحصيل</span>
+                <h2 class="stat-value">{{ "{:,.0f}".format(total_in) }}</h2>
+            </div>
+            <span class="stat-icon-bg">💰</span>
+        </div>
+
+        <div class="stat-card red-gradient">
+            <div class="stat-info">
+                <span class="stat-label">إجمالي المدفوعات</span>
+                <h2 class="stat-value">{{ "{:,.0f}".format(total_out) }}</h2>
+            </div>
+            <span class="stat-icon-bg">💸</span>
+        </div>
+
+        <div class="stat-card dark-gradient">
+            <div class="stat-info">
+                <span class="stat-label">صافي الخزنة</span>
+                <h2 class="stat-value">{{ "{:,.0f}".format(net) }}</h2>
+            </div>
+            <span class="stat-icon-bg">⚖️</span>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-wrapper" onclick="zoomChart('chart1Modal')">
+            <h3>👥 مقارنة (عملاء vs موردين)</h3>
+            <div class="canvas-container">
+                <canvas id="businessChart"></canvas>
+            </div>
+            <small class="zoom-hint">اضغط للتكبير 🔍</small>
+        </div>
+
+        <div class="chart-wrapper" onclick="zoomChart('chart2Modal')">
+            <h3>💰 حركة الخزنة (تحصيل vs سداد)</h3>
+            <div class="canvas-container">
+                <canvas id="moneyChart"></canvas>
+            </div>
+            <small class="zoom-hint">اضغط للتكبير 🔍</small>
+        </div>
+
+        <div class="chart-wrapper full-width" onclick="zoomChart('chart3Modal')">
+            <h3>💳 توزيع أرصدة طرق الدفع</h3>
+            <div class="canvas-container">
+                <canvas id="methodsChart"></canvas>
+            </div>
+            <small class="zoom-hint">اضغط للتكبير 🔍</small>
+        </div>
+    </div>
+
+    <div class="quick-access">
+        <h3>⚡ وصول سريع</h3>
+        <div class="links-flex">
+            <a href="/transactions" class="btn-link">➕ إضافة عملية</a>
+            <a href="/payments" class="btn-link">💰 تسجيل سداد</a>
+            <a href="/reports" class="btn-link">📊 التقارير التفصيلية</a>
+        </div>
+    </div>
+</div>
+
+<div id="chart1Modal" class="modal" onclick="closeModal(this)">
+    <div class="modal-content"><canvas id="zoomBusiness"></canvas></div>
+</div>
+<div id="chart2Modal" class="modal" onclick="closeModal(this)">
+    <div class="modal-content"><canvas id="zoomMoney"></canvas></div>
+</div>
+<div id="chart3Modal" class="modal" onclick="closeModal(this)">
+    <div class="modal-content"><canvas id="zoomMethods"></canvas></div>
+</div>
+
+<script id="chart-data" type="application/json">
+{{ {
+    "customer": customer_total|default(0),
+    "supplier": supplier_total|default(0),
+    "in": total_in|default(0),
+    "out": total_out|default(0),
+    "methods_labels": methods.keys()|list,
+    "methods_values": methods.values()|list
+} | tojson }}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const d = JSON.parse(document.getElementById('chart-data').textContent);
+Chart.defaults.font.family = 'Cairo';
+
+const config1 = {
+    type: 'pie',
+    data: {
+        labels: ['مستحقات عملاء', 'مستحقات موردين'],
+        datasets: [{ data: [d.customer, d.supplier], backgroundColor: ['#3b82f6', '#ec4899'] }]
+    }
+};
+
+const config2 = {
+    type: 'doughnut',
+    data: {
+        labels: ['إجمالي تحصيل', 'إجمالي سداد'],
+        datasets: [{ data: [d.in, d.out], backgroundColor: ['#10b981', '#ef4444'] }]
+    },
+    options: { cutout: '60%' }
+};
+
+const config3 = {
+    type: 'bar',
+    data: {
+        labels: d.methods_labels,
+        datasets: [{ label: 'الرصيد', data: d.methods_values, backgroundColor: '#6366f1' }]
+    }
+};
+
+new Chart(document.getElementById('businessChart'), config1);
+new Chart(document.getElementById('moneyChart'), config2);
+new Chart(document.getElementById('methodsChart'), config3);
+
+function zoomChart(modalId) {
+    const modal = document.getElementById(modalId);
+    modal.style.display = "flex";
+    const canvasId = modal.querySelector('canvas').id;
+    let config = modalId === 'chart1Modal' ? config1 : modalId === 'chart2Modal' ? config2 : config3;
+    new Chart(document.getElementById(canvasId), config);
+}
+
+function closeModal(el) { el.style.display = "none"; }
+</script>
+
+<style>
+    /* 🎨 الأساسيات */
+    .dashboard-container { padding: 30px; background: #f4f7fe; font-family: 'Cairo', sans-serif; }
+
+    /* ✨ تصميم الهيدر الجديد */
+    .welcome-section { 
+        display: flex; justify-content: space-between; align-items: center; 
+        margin-bottom: 35px; background: white; padding: 25px; border-radius: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    }
+    .welcome-content { display: flex; align-items: center; gap: 20px; }
+    .user-avatar { 
+        width: 65px; height: 65px; background: linear-gradient(135deg, #6366f1, #8b5cf6); 
+        border-radius: 20px; display: flex; align-items: center; justify-content: center;
+        color: white; font-size: 28px; font-weight: bold; box-shadow: 0 8px 15px rgba(99, 102, 241, 0.3);
+    }
+    .welcome-text h1 { font-size: 24px; color: #1e293b; margin: 0; font-weight: 800; }
+    .welcome-text p { color: #64748b; margin: 5px 0 0; font-size: 14px; }
+    
+    .live-status { background: #f0fdf4; color: #16a34a; padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .pulse-dot { width: 8px; height: 8px; background: #16a34a; border-radius: 50%; animation: pulse-animation 1.5s infinite; }
+    
+    @keyframes pulse-animation { 0% { box-shadow: 0 0 0 0px rgba(22, 163, 74, 0.5); } 100% { box-shadow: 0 0 0 10px rgba(22, 163, 74, 0); } }
+
+    /* 🎨 تطوير الكروت */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .stat-card { 
+        padding: 30px 25px; border-radius: 25px; color: white; position: relative; 
+        overflow: hidden; transition: 0.3s ease; box-shadow: 0 15px 30px rgba(0,0,0,0.05);
+    }
+    .stat-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+    
+    .purple-gradient { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+    .orange-gradient { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+    .blue-gradient { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .pink-gradient { background: linear-gradient(135deg, #db2777, #ec4899); }
+    .green-gradient { background: linear-gradient(135deg, #059669, #10b981); }
+    .red-gradient { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .dark-gradient { background: linear-gradient(135deg, #1e293b, #334155); }
+
+    .stat-info { position: relative; z-index: 2; }
+    .stat-label { font-size: 14px; opacity: 0.85; font-weight: 600; }
+    .stat-value { font-size: 28px; margin-top: 8px; font-weight: 800; }
+    .stat-icon-bg { position: absolute; left: -10px; bottom: -10px; font-size: 80px; opacity: 0.15; z-index: 1; }
+
+    /* 📊 الرسوم البيانية */
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 30px; }
+    .chart-wrapper { background: white; padding: 25px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.02); cursor: pointer; border: 1px solid #edf2f7; transition: 0.3s; }
+    .chart-wrapper:hover { border-color: #6366f1; }
+    .full-width { grid-column: span 2; }
+    .canvas-container { height: 280px; margin-top: 15px; }
+
+    /* ⚡ الروابط السريعة */
+    .quick-access { background: white; padding: 30px; border-radius: 30px; margin-top: 30px; }
+    .links-flex { display: flex; gap: 15px; margin-top: 20px; }
+    .btn-link { padding: 15px 30px; border-radius: 15px; background: #f8fafc; text-decoration: none; color: #1e293b; font-weight: 700; border: 1px solid #e2e8f0; transition: 0.3s; }
+    .btn-link:hover { background: #6366f1; color: white; border-color: #6366f1; transform: translateY(-3px); }
+
+    /* 🖼️ Modal */
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); justify-content: center; align-items: center; }
+    .modal-content { background: white; padding: 40px; border-radius: 35px; width: 85%; height: 85%; }
+
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } .welcome-section { flex-direction: column; text-align: center; } }
+</style>
+
+{% endblock %}

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* 🌍 Body */
+body {
+    margin:0;
+    font-family:'Cairo', sans-serif;
+    background: linear-gradient(135deg,#eef2ff,#f8fafc);
+}
+
+/* 🧊 Sidebar */
+.sidebar {
+    width:260px;
+    height:100vh;
+    position:fixed;
+    right:0;
+    top:0;
+    background:linear-gradient(180deg,#0f172a,#1e293b);
+    color:white;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+}
+
+/* Logo */
+.logo {
+    font-size:22px;
+    font-weight:bold;
+    margin-bottom:30px;
+    text-align:center;
+}
+
+/* Links */
+.nav a {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px;
+    margin:6px 0;
+    color:#cbd5f5;
+    text-decoration:none;
+    border-radius:10px;
+    transition:0.3s;
+    font-size:14px;
+}
+
+.nav a:hover {
+    background:rgba(255,255,255,0.1);
+    color:white;
+    transform:translateX(-5px);
+}
+
+.nav a.active {
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white;
+}
+
+/* 📄 Content */
+.content {
+    margin-right:280px;
+    padding:25px;
+}
+
+/* 🔝 Topbar */
+.topbar {
+    background:rgba(255,255,255,0.7);
+    backdrop-filter: blur(10px);
+    padding:15px;
+    border-radius:15px;
+    margin-bottom:25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 5px 20px rgba(0,0,0,0.05);
+}
+
+/* 📦 Cards */
+.cards {
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card {
+    padding:20px;
+    border-radius:15px;
+    background:white;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
+
+.card:hover {
+    transform:translateY(-5px);
+}
+
+/* 🔘 Buttons */
+button {
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover {
+    opacity:0.9;
+}
+
+/* 🧾 Table */
+table {
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+th {
+    background:#667eea;
+    color:white;
+}
+
+td, th {
+    padding:12px;
+    text-align:center;
+    border-bottom:1px solid #eee;
+}
+
+tbody tr:hover {
+    background:#f9f9ff;
+}
+
+/* Inputs */
+input, select {
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ddd;
+    margin:5px;
+    width:100%;
+}
+
+/* Scroll */
+.sidebar {
+    overflow-y:auto;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">💀 Dashboard</div>
+
+<div class="nav">
+<a href="/dashboard" class="{% if request.path == '/dashboard' %}active{% endif %}">🏠 الرئيسية</a>
+
+<a href="/customers" class="{% if request.path == '/customers' %}active{% endif %}">👥 العملاء</a>
+
+<a href="/suppliers" class="{% if request.path == '/suppliers' %}active{% endif %}">🏭 الموردين</a>
+
+<a href="/transactions" class="{% if request.path == '/transactions' %}active{% endif %}">🔄 العمليات</a>
+
+<a href="/payments" class="{% if request.path == '/payments' %}active{% endif %}">💰 السداد</a>
+
+<a href="/reports" class="{% if request.path == '/reports' %}active{% endif %}">📊 التقارير</a>
+
+<!-- 🔥 الجديد -->
+<a href="/daily_closing" class="{% if request.path == '/daily_closing' %}active{% endif %}">📅 التقفيل اليومي</a>
+
+<hr style="margin:15px 0; border-color:#334155;">
+
+<a href="/logout">🚪 تسجيل خروج</a>
+</div>
+
+</div>
+
+<div class="content">
+
+<div class="topbar">
+<div>👋 مرحبًا</div>
+<div><strong>{{ user }}</strong></div>
+</div>
+
+{% block content %}{% endblock %}
+
+</div>
+
+</body>
+</html>

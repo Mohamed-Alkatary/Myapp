@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="dashboard-container" dir="rtl">
+    <div class="page-header">
+        <h2 class="title">💰 تقرير حركة الخزنة</h2>
+        <p>متابعة التدفقات المالية، الأرصدة، وتفاصيل التحصيل والسداد.</p>
+    </div>
+
+    <div class="card filter-card">
+        <form method="post" class="filter-grid">
+            <div class="filter-field">
+                <label>من تاريخ</label>
+                <input type="date" name="from_date" value="{{ from_date }}">
+            </div>
+            <div class="filter-field">
+                <label>إلى تاريخ</label>
+                <input type="date" name="to_date" value="{{ to_date }}">
+            </div>
+            <div class="filter-field">
+                <label>وسيلة الدفع</label>
+                <select name="method" class="custom-select">
+                    <option value="">كل الوسائل</option>
+                    {% for m in methods %}
+                    <option value="{{ m }}" {% if m == selected_method %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="search-btn">🔍 تحديث التقرير</button>
+        </form>
+    </div>
+
+    <div class="card summary-card">
+        <div class="card-header">
+            <h3>📊 ملخص الأرصدة حسب الوسيلة</h3>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>وسيلة الدفع</th>
+                        <th>إجمالي الداخل (+)</th>
+                        <th>إجمالي الخارج (-)</th>
+                        <th>صافي الرصيد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in report %}
+                    <tr class="summary-row">
+                        <td class="method-name">{{ r.method }}</td>
+                        <td class="in-amount">+ {{ "{:,.2f}".format(r.in) }}</td>
+                        <td class="out-amount">- {{ "{:,.2f}".format(r.out) }}</td>
+                        <td class="balance-amount">{{ "{:,.2f}".format(r.balance) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card details-card">
+        <div class="card-header">
+            <h3>📋 كشف الحركات التفصيلي</h3>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الوسيلة</th>
+                        <th>الاسم</th>
+                        <th>النوع</th>
+                        <th>المبلغ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in details %}
+                    <tr>
+                        <td class="date-cell">{{ d.date }}</td>
+                        <td><span class="method-tag">{{ d.method }}</span></td>
+                        <td class="name-cell">{{ d.name }}</td>
+                        <td>
+                            <span class="status-badge {% if d.type == 'تحصيل' %}status-in{% else %}status-out{% endif %}">
+                                {{ d.type }}
+                            </span>
+                        </td>
+                        <td class="{% if d.type == 'تحصيل' %}in-text{% else %}out-text{% endif %} bold">
+                            {{ "{:,.2f}".format(d.amount) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-container { padding: 20px; font-family: 'Cairo', sans-serif; background: #fcfcfc; }
+    .page-header { margin-bottom: 25px; border-right: 6px solid #2ecc71; padding-right: 15px; }
+    .title { font-size: 24px; font-weight: 800; color: #1e293b; }
+    
+    .card { background: #fff; border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); margin-bottom: 25px; border: 1px solid #f1f5f9; }
+    .card-header h3 { font-size: 17px; color: #475569; margin-bottom: 20px; font-weight: 700; border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; }
+
+    /* 🔍 الفلتر */
+    .filter-grid { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
+    .filter-field { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px; }
+    .filter-field label { font-size: 13px; font-weight: 700; color: #64748b; }
+    
+    input[type="date"], .custom-select { 
+        height: 45px; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #f8fafc; padding: 0 10px; font-family: 'Cairo';
+    }
+    
+    .search-btn { 
+        height: 45px; padding: 0 30px; background: #3498db; color: white; border: none; border-radius: 10px; 
+        font-weight: 700; cursor: pointer; transition: 0.3s;
+    }
+    .search-btn:hover { background: #2980b9; transform: translateY(-2px); }
+
+    /* 📊 الجداول */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: center; padding: 15px; background: #f8fafc; color: #64748b; font-size: 13px; font-weight: 700; border-bottom: 2px solid #edf2f7; }
+    td { padding: 15px; text-align: center; border-bottom: 1px solid #f8fafc; font-size: 14px; color: #334155; }
+
+    /* 🟢 ألوان الداخل والخارج */
+    .in-amount, .in-text { color: #10b981; font-weight: 700; }
+    .out-amount, .out-text { color: #ef4444; font-weight: 700; }
+    .balance-amount { font-weight: 800; color: #1e293b; background: #f1f5f9; border-radius: 8px; padding: 5px 10px; }
+
+    .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .status-in { background: #ecfdf5; color: #10b981; }
+    .status-out { background: #fef2f2; color: #ef4444; }
+
+    .method-tag { background: #eff6ff; color: #3b82f6; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+    .name-cell { font-weight: 700; }
+    .date-cell { color: #64748b; font-size: 13px; }
+    .bold { font-weight: 800; }
+
+    @media (max-width: 768px) {
+        .filter-grid { flex-direction: column; align-items: stretch; }
+        .search-btn { width: 100%; }
+    }
+</style>
+
+{% endblock %}

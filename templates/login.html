@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 🌌 خلفية سينمائية متدرجة */
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0f172a; /* لون داكن عميق */
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 🔥 دوائر الإضاءة المتحركة خلف الكارت */
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.5;
+            z-index: 1;
+            animation: pulse 10s infinite alternate;
+        }
+
+        .c1 { width: 450px; height: 450px; background: #6366f1; top: -150px; left: -150px; }
+        .c2 { width: 400px; height: 400px; background: #a855f7; bottom: -150px; right: -150px; }
+        .c3 { width: 300px; height: 300px; background: #06b6d4; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.3; }
+
+        @keyframes pulse {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.1) translate(20px, 20px); }
+        }
+
+        /* ✨ كارت تسجيل الدخول (Glassmorphism) */
+        .login-box {
+            width: 380px; /* عرض أكثر تناسقاً */
+            padding: 45px 35px;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px); /* تأثير الزجاج */
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1); /* إطار نحيف جداً */
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            z-index: 10;
+            animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        h2 {
+            color: #fff;
+            margin-bottom: 35px;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* 🧊 تنسيق الحقول */
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            height: 55px; /* حقول أطول لسهولة اللمس */
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0 20px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 15px;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            text-align: center; /* توسيط النص داخل الحقل */
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+            transition: 0.3s;
+        }
+
+        input:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #6366f1;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+            transform: scale(1.02);
+        }
+
+        /* 🚀 الزر السحري */
+        button {
+            width: 100%;
+            height: 55px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+            filter: brightness(1.1);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* ❌ رسالة الخطأ */
+        .error {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.15);
+            font-size: 13px;
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* ✨ تحريك الدخول */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-circle c1"></div>
+    <div class="bg-circle c2"></div>
+    <div class="bg-circle c3"></div>
+
+    <div class="login-box">
+        <h2>👋 مرحباً بك</h2>
+        
+        <form method="post">
+            <div class="input-group">
+                <input name="username" placeholder="اسم المستخدم" required autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <input name="password" type="password" placeholder="كلمة المرور" required>
+            </div>
+
+            <button type="submit">دخول للنظام</button>
+        </form>
+
+        {% if error %}
+            <div class="error">⚠️ {{ error }}</div>
+        {% endif %}
+    </div>
+
+</body>
+</html>

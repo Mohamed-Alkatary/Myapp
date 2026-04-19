@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header" dir="rtl">
+    <h2>👥 إدارة العملاء</h2>
+    <p>يمكنك إضافة عملاء جدد أو إدارة العملاء الحاليين من هنا.</p>
+</div>
+
+<div class="card form-card" dir="rtl">
+    <h3 class="card-title">➕ إضافة عميل جديد</h3>
+    <form method="post" class="form-grid">
+        <div class="input-group">
+            <input name="name" placeholder="اسم العميل" required>
+        </div>
+        <div class="input-group">
+            <input name="phone" placeholder="رقم الموبايل">
+        </div>
+        <div class="input-group">
+            <input name="total" type="number" step="0.01" placeholder="الرصيد الافتتاحي">
+        </div>
+        <button class="submit-btn">إضافة العميل</button>
+    </form>
+</div>
+
+<div class="card table-card" dir="rtl">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>الاسم</th>
+                    <th>الموبايل</th>
+                    <th>الرصيد</th>
+                    {% if role == 'admin' %}
+                    <th style="width: 100px;">الإجراءات</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in data %}
+                <tr>
+                    <td class="user-name">{{ r.name }}</td>
+                    <td><span class="phone-badge">{{ r.phone or '-' }}</span></td>
+                    <td class="balance">{{ "{:,.2f}".format(r.total|float) }}</td>
+                    {% if role == 'admin' %}
+                    <td class="actions">
+                        <a href="/edit_customer/{{ r.index }}" class="btn-icon edit" title="تعديل">✏️</a>
+                        <a href="/delete_customer/{{ r.index }}" 
+                           onclick="return confirm('هل أنت متأكد من حذف هذا العميل؟')" 
+                           class="btn-icon delete" title="حذف">❌</a>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    /* 🏛️ العناوين */
+    .page-header { margin-bottom: 25px; }
+    .page-header h2 { color: #1e293b; font-weight: 800; margin: 0; }
+    .page-header p { color: #64748b; font-size: 14px; margin-top: 5px; }
+
+    .card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.02);
+        margin-bottom: 25px;
+        border: 1px solid #edf2f7;
+    }
+
+    .card-title { font-size: 16px; margin-bottom: 20px; color: #334155; }
+
+    /* 📝 تنسيق الفورم */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        align-items: center;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-family: 'Cairo', sans-serif;
+        transition: 0.3s;
+        box-sizing: border-box;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #6366f1;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(99, 102, 241, 0.3); }
+
+    /* 📊 تنسيق الجدول */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    
+    th {
+        background: #f8fafc;
+        color: #64748b;
+        font-weight: 700;
+        text-align: right;
+        padding: 15px;
+        font-size: 14px;
+        border-bottom: 2px solid #edf2f7;
+    }
+
+    td { padding: 15px; text-align: right; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 15px; }
+    
+    tr:hover { background: #fcfdff; }
+
+    .user-name { font-weight: 700; color: #1e293b; }
+    .balance { font-weight: 800; color: #059669; font-family: 'monospace', sans-serif; }
+    .phone-badge { background: #eef2ff; color: #6366f1; padding: 4px 10px; border-radius: 8px; font-size: 13px; }
+
+    /* 🛠️ الأزرار داخل الجدول */
+    .actions { display: flex; gap: 10px; }
+    .btn-icon {
+        width: 35px; height: 35px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: 0.2s;
+        background: #f1f5f9;
+        font-size: 16px;
+    }
+
+    .btn-icon.edit:hover { background: #dbeafe; transform: scale(1.1); }
+    .btn-icon.delete:hover { background: #fee2e2; transform: scale(1.1); }
+
+    @media (max-width: 768px) {
+        .form-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>⚠️ العملاء المتأخرين</h2>
+
+<div class="card">
+
+<table>
+
+<tr>
+<th>العميل</th>
+<th>آخر سداد</th>
+<th>آخر سحب</th>
+<th>عدد الأيام</th>
+</tr>
+
+{% for r in data %}
+<tr>
+
+<td>{{ r.name }}</td>
+
+<td>
+{% if r.last_payment %}
+{{ r.last_payment.strftime('%Y-%m-%d') }}
+{% else %}
+-
+{% endif %}
+</td>
+
+<td>
+{% if r.last_transaction %}
+{{ r.last_transaction.strftime('%Y-%m-%d') }}
+{% else %}
+-
+{% endif %}
+</td>
+
+<td class="
+{% if r.days and r.days > 30 %}danger
+{% elif r.days and r.days > 15 %}warn
+{% else %}ok
+{% endif %}
+">
+
+{% if r.days %}{{ r.days }} يوم{% else %}-{% endif %}
+
+</td>
+
+</tr>
+{% endfor %}
+
+</table>
+
+</div>
+
+<style>
+.danger { color:red; font-weight:bold; }
+.warn { color:orange; font-weight:bold; }
+.ok { color:green; }
+</style>
+
+{% endblock %}

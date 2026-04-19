@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header" dir="rtl">
+    <h2>🏭 إدارة الموردين</h2>
+    <p>شاشة التحكم في بيانات الموردين، الأرصدة الافتتاحية، وعمليات الحذف والتعديل.</p>
+</div>
+
+<div class="card form-card" dir="rtl">
+    <h3 class="card-title">➕ إضافة مورد جديد للنظام</h3>
+    <form method="post" class="form-grid">
+        <div class="input-group">
+            <input name="name" placeholder="اسم المورد أو الشركة" required>
+        </div>
+        <div class="input-group">
+            <input name="phone" placeholder="رقم التواصل">
+        </div>
+        <div class="input-group">
+            <input name="total" type="number" step="0.01" placeholder="الرصيد الافتتاحي">
+        </div>
+        <button class="submit-btn orange-theme">إضافة المورد</button>
+    </form>
+</div>
+
+<div class="card table-card" dir="rtl">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>اسم المورد</th>
+                    <th>الموبايل</th>
+                    <th>الرصيد المستحق</th>
+                    {% if role == 'admin' %}
+                    <th style="width: 100px;">الإجراءات</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in data %}
+                <tr>
+                    <td class="supplier-name">{{ r.name }}</td>
+                    <td><span class="phone-badge orange">{{ r.phone or '-' }}</span></td>
+                    <td class="balance negative">{{ "{:,.2f}".format(r.total|float) }}</td>
+                    {% if role == 'admin' %}
+                    <td class="actions">
+                        <a href="/edit_supplier/{{ r.index }}" class="btn-icon edit" title="تعديل">✏️</a>
+                        <a href="/delete_supplier/{{ r.index }}" 
+                           onclick="return confirm('هل أنت متأكد من حذف هذا المورد؟')" 
+                           class="btn-icon delete" title="حذف">❌</a>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    /* 🏛️ العناوين */
+    .page-header { margin-bottom: 25px; border-right: 5px solid #f59e0b; padding-right: 15px; }
+    .page-header h2 { color: #1e293b; font-weight: 800; margin: 0; }
+    .page-header p { color: #64748b; font-size: 14px; margin-top: 5px; }
+
+    .card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.02);
+        margin-bottom: 25px;
+        border: 1px solid #edf2f7;
+    }
+
+    .card-title { font-size: 16px; margin-bottom: 20px; color: #334155; font-weight: 700; }
+
+    /* 📝 تنسيق الفورم */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        align-items: center;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-family: 'Cairo', sans-serif;
+        transition: 0.3s;
+        box-sizing: border-box;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #f59e0b;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+    }
+
+    .submit-btn.orange-theme {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    }
+
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(245, 158, 11, 0.3); }
+
+    /* 📊 تنسيق الجدول */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    
+    th {
+        background: #fdfaf6;
+        color: #92400e;
+        font-weight: 700;
+        text-align: right;
+        padding: 15px;
+        font-size: 14px;
+        border-bottom: 2px solid #fef3c7;
+    }
+
+    td { padding: 15px; text-align: right; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 15px; }
+    
+    tr:hover { background: #fffcf8; }
+
+    .supplier-name { font-weight: 700; color: #1e293b; }
+    /* اللون الأحمر للرصيد لأنه يمثل التزام مالي (موردين) */
+    .balance.negative { font-weight: 800; color: #dc2626; font-family: 'monospace', sans-serif; }
+    .phone-badge.orange { background: #fff7ed; color: #ea580c; padding: 4px 10px; border-radius: 8px; font-size: 13px; border: 1px solid #ffedd5; }
+
+    /* 🛠️ الأزرار */
+    .actions { display: flex; gap: 10px; }
+    .btn-icon {
+        width: 35px; height: 35px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: 0.2s;
+        background: #f8fafc;
+        font-size: 16px;
+    }
+
+    .btn-icon.edit:hover { background: #e0f2fe; transform: scale(1.1); }
+    .btn-icon.delete:hover { background: #fee2e2; transform: scale(1.1); }
+
+    @media (max-width: 768px) {
+        .form-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+{% endblock %}
